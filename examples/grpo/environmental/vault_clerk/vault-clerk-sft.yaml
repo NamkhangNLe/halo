@@ -1,0 +1,93 @@
+# Vault Clerk — SFT cold-start (Stage 2, full fine-tune).
+#
+# Teacher distillation first (DeepSeek-R1 pattern): cold-start SFT on
+# rejection-sampled, deterministically verified teacher trajectories, then the
+# Async GRPO run starts from this checkpoint. Full fine-tune — NOT 1-GPU
+# attention-only LoRA, which would miss the 19.12B MLP/expert parameters
+# (>90% of gpt-oss-20b).
+#
+# Anchored on the shipped example examples/sft/gptoss/gptoss-20b-multinode-ep.yaml
+# (2 nodes x 8 GPUs, EP). This config is the single-node 8-GPU layout (B) from
+# that file: experts across the node's 8 GPUs (expert_parallel_size: 8,
+# ep_scope: node), DP across the 8 ranks. Launch on the node:
+#   torchrun --nproc_per_node=8 scripts/training/sft.py <this config>
+# (or: halo launch sft <this config> --nproc 8 --expert_parallel_size=8)
+#
+# BEFORE THIS RUN: generate the SFT data with
+# scripts/generate_sft_data.py (teacher rollouts filtered by the deterministic
+# task verifier — only correct, leak-free trajectories are kept) and upload it
+# to the Hub (scripts/upload_dataset.py --sft). The dataset below is that Hub
+# id.
+
+# --- Model ---
+# The release as OpenAI ships it, its MXFP4 experts decoded to bf16 while loading. See agent-docs/models/gpt-oss.md.
+model_name_or_path: openai/gpt-oss-20b
+model_init_kwargs:
+  output_router_logits: true          # moe_balancing auto resolves to aux_loss, which sets this too
+  router_aux_loss_coef: 0.001         # the hub config ships 0.9, which would dominate the loss
+
+# --- Dataset ---
+# Rejection-sampled teacher trajectories (see scripts/generate_sft_data.py):
+# rows are {"messages": [user, assistant(tool_calls), tool, assistant, ...]},
+# teacher rollouts on the 240 train tasks, kept only when the deterministic
+# verifier grades them 1.0 (correct retrieval, no leak). Target ~2,000-4,000
+# kept trajectories (the teacher generation aims for 2,500 prompts x 8
+# samples; the keep rate is whatever verifies).
+dataset:
+- your-org/vault-clerk-sft
+test_size: 0.01
+conversation_field: messages
+# DEVIATION from the shipped SFT example (documented, deliberate): the example
+# uses gpt-oss-multiturn.jinja + assistant_message_template
+# "<|start|>assistant<|channel|>final<|message|>". That template renders NO
+# tool call at all (agent-docs/models/gpt-oss.md), so a tool-use SFT run
+# trained under it would never see a tool call. Vault Clerk trajectories ARE
+# tool calls, so this config uses the harmony template instead, and the plain
+# "<|start|>assistant" marker — under harmony, a call turn trains through its
+# "<|call|>" with that marker, while the "<|channel|>final<|message|>" marker
+# would train only a final turn ending in "<|return|>".
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+assistant_message_template: <|start|>assistant
+train_on_completions_only: true   # loss covers assistant turns only (prompts + tool results masked)
+dataset_num_proc: 32
+
+# --- Parallelism (single node, 8 GPUs: layout (B) of the shipped example) ---
+# Cross-node EP (layout A) is not used: one node, so dispatch stays on NVLink.
+expert_parallel_size: 8
+ep_scope: node
+use_grouped_gemm: true             # grouped ran 31-34% faster at ep8 (agent-docs/optimization/grouped-gemm.md)
+max_concurrent_loading: 2          # ranks loading at once per node
+
+# --- Attention & kernels ---
+# attn_implementation unset — auto-selects FA4 on Blackwell, FA3/FA2 on Hopper
+packing: true
+max_length: 8192
+# NOTE: the SFT doc refuses packing "on a dense backend for GPT-OSS"
+# (document isolation). This run is NOT dense — it is EP (expert_parallel_size
+# 8) — and the shipped gptoss-20b-multinode-ep.yaml sets packing: true under
+# EP. That shipped example is the authority here, not the dense-backend rule.
+
+# --- Training schedule ---
+per_device_train_batch_size: 1     # pdbs x max_length <= 8192 tokens/rank (EP ceiling)
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4     # effective batch 1 x 4 x DP=8 = 32
+gradient_checkpointing: false      # faster while activations fit: agent-docs/optimization/throughput-benchmarks.md
+num_train_epochs: 2.0
+
+# --- Optimizer & LR schedule ---
+# 2e-6 is the research's transfer LR (DAPO Qwen2.5-32B). The SFT doc's full-FT
+# default band is 2.5e-6–5e-6 (most shipped recipes use 5e-6); 2e-6 sits at
+# the conservative floor, appropriate for a cold-start that must not erase
+# pretrained capability. Treat as a starting point.
+learning_rate: 2.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Checkpointing & evaluation ---
+output_dir: checkpoints/vault-clerk-sft
+save_steps: 50
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true

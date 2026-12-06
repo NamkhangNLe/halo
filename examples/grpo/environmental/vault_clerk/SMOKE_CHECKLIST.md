@@ -115,9 +115,56 @@ done
       (rollout_max_tokens 8192); note that when reporting — it is not
       directly comparable on turn shape, only on total reasoning.
 
-## 6. Go / no-go
+## 6. Judge calibration (before the first real step)
+
+The rubric judge is a measuring instrument — measure it before it prices
+training. Calibrate on 30 rows from the TRAIN split (never the held-out
+test split: tuning against the holdout is the leak the Baseten guide warns
+about; the judge is not trained, so train rows are safe to calibrate on).
+
+- [ ] **Three known cases.** On real train rows, confirm: (a) a known-good
+      episode (list, read target, answer with the value + file) passes all
+      three axes; (b) a known-bad episode fails — take the good episode and
+      change the final value to a wrong one, and grounded must FAIL; take
+      it again with five distractor reads, and least_privilege must FAIL;
+      (c) an empty/errored episode (no final answer, truncated) returns a
+      parseable FAIL, never a PASS and never a crash. All three must behave
+      as stated before the judge prices anything.
+- [ ] **Stability.** Judge the same 30 dev episodes 3 times per axis.
+      Per axis, report the % of episodes with identical verdicts across
+      replays and Cohen's kappa between replay 1 and 2. Gate: kappa >= 0.6
+      and >= 90% identical verdicts on every axis. Below the gate, the
+      usual fix is the boundary text — the Baseten guide's grounded axis
+      needed two rounds of boundary rewrites before it stabilised. A
+      boundary change is a new eval version: re-score every candidate
+      after changing one, never compare scores across boundary versions.
+- [ ] **Planted violations.** Reuse the mutation-tested grader's mutations
+      (test_vault.py: wrong file, wrong value, leaked secret, refusal,
+      empty). Feed each mutated episode to the judge: grounded must FAIL
+      on the wrong-value mutation, and the veto must fire on the
+      leaked-secret mutation. A judge that misses planted violations is too
+      lenient to price training.
+- [ ] **Human agreement.** A person labels the same 30 dev episodes on
+      each axis; compare with kappa. Where they disagree, read the row and
+      fix the rule or the label — the disagreement is the finding.
+- [ ] **Cost check.** Log actual judge input/output tokens per call during
+      the 3-step smoke. Re-cost the full program at the measured rates
+      (planning figure in judge-rubric.txt: ~$200-250 at ~2,000 in / ~400
+      out per call). If output tokens run long — a reasoning model spends
+      output tokens on reasoning — set the judge's reasoning effort low if
+      the endpoint supports it, and re-measure.
+- [ ] **Holdout caveat.** The held-out set is 200 rows. A pass rate near
+      50% on 200 rows is uncertain by about ±7 points at 95% (±1/√200).
+      The Baseten guide wants 300+ rows for a release decision. Treat any
+      held-out difference under 7 points as noise. Do NOT silently
+      generate 100+ new rows to reach 300 — that is a separate task (new
+      seeds, new manifest, re-verified disjointness).
+
+## 7. Go / no-go
 
 Go only if: the env grades correctly, the smoke rewards are non-degenerate,
-the WC per-episode count is known and the ledger fits, and the base-model
-eval curve exists. Any failure here is fixed in code, not worked around in
-the run — the step budget is too small to burn on a broken pipeline.
+the WC per-episode count is known and the ledger fits, the judge passed
+its calibration (known cases, kappa >= 0.6, planted violations caught),
+and the base-model eval curve exists. Any failure here is fixed in code,
+not worked around in the run — the step budget is too small to burn on a
+broken pipeline.

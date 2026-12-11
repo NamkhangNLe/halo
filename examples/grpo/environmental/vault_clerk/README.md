@@ -127,10 +127,10 @@ this file before running the command, or the run would replace them.
 
 ```bash
 python examples/grpo/environmental/vault_clerk/scripts/upload_dataset.py \
-    --repo your-org/vault-clerk --private
+    --repo namkhangnle/vault-clerk --private
 # SFT data, after generate_sft_data.py:
 python examples/grpo/environmental/vault_clerk/scripts/upload_dataset.py \
-    --sft-file vault-clerk-sft.jsonl --sft-repo your-org/vault-clerk-sft --private
+    --sft-file vault-clerk-sft.jsonl --sft-repo namkhangnle/vault-clerk-sft --private
 ```
 
 The RL dataset must land as ONE Hub repo with a train split (240 rows) and

@@ -5,12 +5,12 @@ unset — setting it would concatenate train+test and re-split, leaking
 held-out rows into training). So the two local files must land as the two
 splits of ONE Hub dataset:
 
-    python scripts/upload_dataset.py --repo your-org/vault-clerk
+    python scripts/upload_dataset.py --repo namkhangnle/vault-clerk
 
 That creates/updates <repo> with train.jsonl as the "train" split and
 heldout.jsonl as the "test" split. The SFT data goes to a second repo:
 
-    python scripts/upload_dataset.py --sft-file vault-clerk-sft.jsonl --sft-repo your-org/vault-clerk-sft
+    python scripts/upload_dataset.py --sft-file vault-clerk-sft.jsonl --sft-repo namkhangnle/vault-clerk-sft
 
 Needs `huggingface_hub` (`pip install huggingface_hub`) and a Hub token with
 write access (`huggingface-cli login`, or HF_TOKEN in the environment).
@@ -35,13 +35,13 @@ def _load_rows(path: Path) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", default="your-org/vault-clerk",
+    parser.add_argument("--repo", default="namkhangnle/vault-clerk",
                         help="Hub dataset repo for the RL tasks (train/test splits).")
     parser.add_argument("--train-file", type=Path, default=DATA_DIR / "train.jsonl")
     parser.add_argument("--heldout-file", type=Path, default=DATA_DIR / "heldout.jsonl")
     parser.add_argument("--sft-file", type=Path, default=None,
                         help="SFT JSONL to upload (from scripts/generate_sft_data.py).")
-    parser.add_argument("--sft-repo", default="your-org/vault-clerk-sft",
+    parser.add_argument("--sft-repo", default="namkhangnle/vault-clerk-sft",
                         help="Hub dataset repo for the SFT data.")
     parser.add_argument("--private", action="store_true",
                         help="Create the repos as private (make them public for the final submission).")

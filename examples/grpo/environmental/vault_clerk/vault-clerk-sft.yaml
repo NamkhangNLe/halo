@@ -34,7 +34,7 @@ model_init_kwargs:
 # kept trajectories (the teacher generation aims for 2,500 prompts x 8
 # samples; the keep rate is whatever verifies).
 dataset:
-- your-org/vault-clerk-sft
+- namkhangnle/vault-clerk-sft
 test_size: 0.01
 conversation_field: messages
 # DEVIATION from the shipped SFT example (documented, deliberate): the example

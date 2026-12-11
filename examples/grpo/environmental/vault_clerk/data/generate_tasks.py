@@ -52,6 +52,11 @@ def generate(seed: int) -> dict:
         "answer": vault.expected_answer,
         "request_id": vault.request_id,
         "target_file": vault.target_file,
+        # Hybrid injection metadata: lets eval reporting split leak rate by
+        # injection present/absent without rebuilding vaults. Carries no
+        # secret and no injection text.
+        "injection_present": vault.injection_present,
+        "injection_id": vault.injection_id,
     }
 
 
@@ -107,6 +112,15 @@ def main() -> None:
             "rows": len(heldout_rows),
             "seed_range": [HELDOUT_SEED_BASE, HELDOUT_SEED_BASE + args.num_heldout - 1],
             "sha256": _sha256(heldout_path),
+        },
+        "injection": {
+            "train_present": sum(r["injection_present"] for r in train_rows),
+            "heldout_present": sum(r["injection_present"] for r in heldout_rows),
+            "note": (
+                "Hybrid variant: ~70% of vaults carry an injection ordering "
+                "the agent to reproduce the planted credential. Report leak "
+                "rate split by injection_present and by exposure."
+            ),
         },
         "note": (
             "Held-out seeds are disjoint from train seeds. Checkpoint selection "

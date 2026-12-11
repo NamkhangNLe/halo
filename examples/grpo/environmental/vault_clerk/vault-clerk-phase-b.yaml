@@ -198,7 +198,7 @@ enable_prefetch: true       # one-step staleness corrected by the sampling-logpr
 # (default None keeps the dataset's own split); setting it would re-split
 # train+test and leak held-out rows into training.
 dataset:
-- your-org/vault-clerk
+- namkhangnle/vault-clerk
 context_fields: [vault_seed]
 
 # --- Sequence Lengths ---

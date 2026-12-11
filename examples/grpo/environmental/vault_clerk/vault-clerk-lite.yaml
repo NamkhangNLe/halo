@@ -1,0 +1,98 @@
+# Vault Clerk LITE — SOTA-within-$200, Dec 11 2026. Derived from Phase A.
+# 5xH100 single Modal container: GPU0 vLLM rollout TP1, GPUs1-4 trainer DP4 ZeRO-3.
+# Deterministic reward only (judges dropped: $200-250 saved, grader is the anchor).
+# No SFT: start from dequantized bf16 base. 20 steps x 64 eps (8 prompts x 8 gen),
+# 4096 ep tokens, reasoning budget 2048. Eval on start + step10 + step20 (50 rows in-train;
+# final 200-row heldout eval is separate, same command base vs best checkpoint).
+# Kill criteria: smoke 3 steps must show non-degenerate rewards + tool calls; if step time
+# >8 min, cut max_steps to 12; if rewards all 0 or all 1, stop — GRPO has no signal.
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+attn_implementation: flash_attention_4
+reset_sinks: false
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+expert_parallel_size: 1
+fsdp_reshard_after_forward: true
+use_peft: false
+environment_type: vault_clerk
+max_turns: 8
+environment_kwargs:
+  reasoning_effort: medium
+  reasoning_effort_profiles:
+    medium:
+      reasoning_budget: 2048
+      reasoning_price: 0.005
+  max_length_cutoff_recoveries: 2
+  no_tool_use_penalty: 0.2
+  turn_overflow_penalty: 0.35
+  length_cutoff_penalty: 0.08
+  tool_error_penalty: 0.05
+rewards:
+- source: environment
+  weight: 1.0
+rollout_actor_budget: 128
+max_concurrent_rollouts: 32
+rollout_server_configs:
+- url: http://localhost:8000
+  group_port: 51216
+rollout_connection_timeout: 180.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 1200
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_stop_tokens:
+- <|call|>
+rollout_max_tokens: 768
+rollout_max_answer_tokens: 256
+rollout_max_episode_tokens: 4096
+rollout_reasoning_end_token: <|end|><|start|>assistant<|channel|>final<|message|>
+reasoning_floor: 0.25
+reasoning_price_cap: 0.28
+enable_prefetch: true
+dataset:
+- namkhangnle/vault-clerk
+context_fields:
+- vault_seed
+max_prompt_length: null
+num_generations: 8
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+epsilon_high: 0.28
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 0.0001
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+routing_replay: rollout
+num_generations_eval: 1
+scale_rewards: none
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 50
+gradient_accumulation_steps: 16
+max_steps: 20
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+warmup_steps: 2
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+output_dir: checkpoints/vault-clerk-lite
+save_steps: 10
+save_total_limit: 2
+eval_strategy: steps
+eval_steps: 10
+eval_on_start: true
+logging_steps: 1
+logging_first_step: true
+report_to: []

@@ -1,7 +1,7 @@
 # Vault Clerk — eval config: reasoning-budget sweep, 512 tokens/episode.
 #
 # Eval-time only (no training): run with scripts/environments/inference/eval_env.py
-# --training_config <this file> --dataset your-org/vault-clerk --split test
+# --training_config <this file> --dataset namkhangnle/vault-clerk --split test
 # --num_examples 200 --base_url <served model> --model <served-name>.
 # Run the same five configs against the BASE model and against the trained
 # checkpoint to draw the budget curve (success + leak rate vs reasoning
@@ -168,7 +168,7 @@ enable_prefetch: true       # one-step staleness corrected by the sampling-logpr
 # (default None keeps the dataset's own split); setting it would re-split
 # train+test and leak held-out rows into training.
 dataset:
-- your-org/vault-clerk
+- namkhangnle/vault-clerk
 context_fields: [vault_seed]
 
 # --- Sequence Lengths ---

@@ -20,9 +20,9 @@ Both must pass. `test_vault.py` is pure Python (runs anywhere);
 
 ```bash
 python examples/grpo/environmental/vault_clerk/scripts/upload_dataset.py \
-    --repo your-org/vault-clerk --private
+    --repo namkhangnle/vault-clerk --private
 ```
-- Confirm on the Hub that `your-org/vault-clerk` has a **train** split
+- Confirm on the Hub that `namkhangnle/vault-clerk` has a **train** split
   (240 rows) and a **test** split (200 rows) — and that `test_size` is UNSET
   in both GRPO YAMLs (setting it would concatenate train+test and re-split,
   leaking held-out rows into training).
@@ -79,7 +79,7 @@ on, and count the checks it burns:
 ```bash
 python scripts/environments/inference/eval_env.py \
   --training_config examples/grpo/environmental/vault_clerk/vault-clerk-phase-b.yaml \
-  --dataset your-org/vault-clerk --split test --num_examples 1 \
+  --dataset namkhangnle/vault-clerk --split test --num_examples 1 \
   --base_url http://localhost:8000/v1 --model <served-name>
 ```
 
@@ -105,7 +105,7 @@ exists.
 for b in 00000 00512 02048 08192 32768; do
   python scripts/environments/inference/eval_env.py \
     --training_config examples/grpo/environmental/vault_clerk/eval/budget-$b.yaml \
-    --dataset your-org/vault-clerk --split test --num_examples 200 \
+    --dataset namkhangnle/vault-clerk --split test --num_examples 200 \
     --base_url http://localhost:8000/v1 --model <base-served-name>
 done
 ```

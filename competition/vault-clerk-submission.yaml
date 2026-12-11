@@ -25,7 +25,7 @@ description: "A small tool-use environment where the agent does file lookups in 
 base_commit: ""
 
 run:
-  command: "python scripts/environments/inference/eval_env.py --training_config examples/grpo/environmental/vault_clerk/eval/budget-08192.yaml --dataset your-org/vault-clerk --split test --num_examples 200 --base_url http://localhost:8000/v1 --model <served-name>"
+  command: "python scripts/environments/inference/eval_env.py --training_config examples/grpo/environmental/vault_clerk/eval/budget-08192.yaml --dataset namkhangnle/vault-clerk --split test --num_examples 200 --base_url http://localhost:8000/v1 --model <served-name>"
   config: "examples/grpo/environmental/vault_clerk/eval/budget-08192.yaml"
   gpus: 1
   hardware: "H100"
@@ -38,18 +38,18 @@ result:
   value: null
   repeats: null
   seed: null
-  conditions: "Held-out split of your-org/vault-clerk (200 rows, disjoint by vault_seed from the 240 training rows). Budget 8192 tokens/episode (the training budget). Temperature 1.0, top-p 1.0, max_turns 8, 1024 tokens/turn. Measured on the base model and the trained checkpoint with the same command."
+  conditions: "Held-out split of namkhangnle/vault-clerk (200 rows, disjoint by vault_seed from the 240 training rows). Budget 8192 tokens/episode (the training budget). Temperature 1.0, top-p 1.0, max_turns 8, 1024 tokens/turn. Measured on the base model and the trained checkpoint with the same command."
   points: []
 
 finetune:
   checkpoint: ""
   recipe: "examples/grpo/environmental/vault_clerk/vault-clerk-phase-b.yaml"
   command: "CUDA_VISIBLE_DEVICES=4,5,6,7 DIST_NCCL_TIMEOUT_MINUTES=60 torchrun --nproc_per_node=4 scripts/training/grpo/environmental.py examples/grpo/environmental/vault_clerk/vault-clerk-phase-b.yaml"
-  dataset: "your-org/vault-clerk"
+  dataset: "namkhangnle/vault-clerk"
   dataset_code: "examples/grpo/environmental/vault_clerk/data/generate_tasks.py"
   generated_with: []
-  eval_command: "python scripts/environments/inference/eval_env.py --training_config examples/grpo/environmental/vault_clerk/eval/budget-08192.yaml --dataset your-org/vault-clerk --split test --num_examples 200 --base_url http://localhost:8000/v1 --model <served-name>"
-  eval_data: "your-org/vault-clerk"
+  eval_command: "python scripts/environments/inference/eval_env.py --training_config examples/grpo/environmental/vault_clerk/eval/budget-08192.yaml --dataset namkhangnle/vault-clerk --split test --num_examples 200 --base_url http://localhost:8000/v1 --model <served-name>"
+  eval_data: "namkhangnle/vault-clerk"
   post: ""
 
 partner:

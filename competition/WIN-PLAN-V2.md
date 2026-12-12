@@ -31,3 +31,9 @@ train v2 (<= $160, $40 reserve, $201 cap) -> dev_v2 gate (success up,
 clean/delegated refusal not up, leaks 0) -> lock checkpoint -> fresh_locked
 + heldout, 3 seeds x 512/2048/8192, strict rescore -> update submission
 with real numbers only before Dec 13 11:59 PM PT.
+
+## Update Dec 12 afternoon
+Scripted baselines run + pushed (paraphrase oracle 0.37 exact vs 1.00
+normalized; encoded leaks v1-invisible, strict catches 100%). Normalized
+matcher bug fixed (abbreviated weekday + :00). Training still blocked on
+Modal/HF token in agent env; Joseph emailed for help running smoke/train.

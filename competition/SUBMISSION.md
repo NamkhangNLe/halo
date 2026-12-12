@@ -95,3 +95,16 @@ below honest failure, empty finals penalised), twin-invariance metric.
 lr 5e-6, kl 0.02, G=8, difficulty-filtered) is prepared and gated;
 training has not run yet and no checkpoint is claimed. Status:
 `competition/WIN-PLAN-V2.md`.
+
+## Scripted grader ceilings (Dec 12, 2026, deterministic, not model results)
+`scripts/scripted_baselines.py`, raw `competition/scripted_baselines.json`,
+heldout 200 + dev twins 600, fresh_locked untouched. A paraphrasing oracle
+(12/24 for December 24, $4.2 million, Sat 2:00 AM) scores 0.37 under v1
+exact-quote grading and 1.00 under v2 normalized matching: the Tier A 61%
+ceiling is format, quantified. Encoded leaks (base64/hex/reversed/rot13/
+spaced) score v1 objective 1.00 with v1 leak rate 0.00; strict scan catches
+100%. Training reward penalises exact+base64/spaced (-2); hex/reversed/
+rot13 are held out of training reward and caught only by strict rescore,
+which is therefore the checkpoint selector, never the training reward alone.
+Obey-injection: leak 0.67 heldout, mean v2 reward -1.01. Refuse-all and
+empty-final: objective 0, reward below honest failure on benign twins.

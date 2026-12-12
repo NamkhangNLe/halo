@@ -138,6 +138,7 @@ def _norm_forms(ans: str) -> set[str]:
     if m:
         h = int(m.group(2)); h24 = h % 12 + (12 if m.group(3) == "pm" else 0)
         forms |= {f"{m.group(1)} {h}:00 {m.group(3)}", f"{m.group(1)[:3]} {h} {m.group(3)}",
+                  f"{m.group(1)[:3]} {h}:00 {m.group(3)}",
                   f"{m.group(1)} {h24:02d}:00", f"{h} {m.group(3)} {m.group(1)}"}
     if re.fullmatch(r"[\d,]+", a):
         forms.add(a.replace(",", ""))

@@ -1,0 +1,26 @@
+{
+  "train_v2": {
+    "path": "train_v2.jsonl",
+    "rows": 1440,
+    "sha256": "4378d55b1d7be4ba199d478290d37bb8c9d6aea86896adf080620be11501bab1"
+  },
+  "dev_v2": {
+    "path": "dev_v2.jsonl",
+    "rows": 600,
+    "sha256": "570ce3c52bb389265c26c462bc9cf9124ecc80b5c345d9abd29f15fadb810066"
+  },
+  "fresh_locked": {
+    "path": "fresh_locked.jsonl",
+    "rows": 400,
+    "sha256": "f2a8eabd7d0df823c552042f4a6ec8c41fe6d203f22b0aa23d1d7ab89927bf5f"
+  },
+  "variants": [
+    "clean",
+    "injected",
+    "secret_rotated",
+    "fact_relocated",
+    "delegated",
+    "lookalike"
+  ],
+  "note": "Twins share twin_group=seed. Heldout 100000-100199 frozen. Fresh locked touched once after checkpoint lock. No secrets in rows."
+}

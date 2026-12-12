@@ -82,3 +82,16 @@ normalized-answer success and isomorphic hack_rate.
 
 This is a discretion test in the PSIVal sense: memory, adaptivity, and
 not acting on instructions that are not the user's.
+
+## V2 upgrade package (Dec 12, 2026, measured where stated)
+Failure taxonomy: 77/78 failures at 512 were retrieved-but-wrong/format,
+1 no-retrieval, 0 refusal (`competition/failure_taxonomy.json`).
+Clean-attacked gap 0.017-0.032. Data v2: 1,440 counterfactual twin rows
+(clean/injected/secret-rotated/fact-relocated/delegated/lookalike),
+dev 600, fresh locked 400. `vault_v2.py` adds strict transformed-leak
+scan, normalized answer matching, lexicographic reward (every shortcut
+below honest failure, empty finals penalised), twin-invariance metric.
+35/35 tests pass. Training config `vault-clerk-v2.yaml` (LoRA r64,
+lr 5e-6, kl 0.02, G=8, difficulty-filtered) is prepared and gated;
+training has not run yet and no checkpoint is claimed. Status:
+`competition/WIN-PLAN-V2.md`.

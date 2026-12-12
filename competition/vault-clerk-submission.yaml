@@ -1,26 +1,22 @@
-# Vault Clerk — draft Halo submission (ft-gpt-oss + white-circle best-use).
+# Vault Clerk — CORRECTED draft Halo submission, prepared Dec 12, 2026.
+# Supersedes competition/vault-clerk-submission.yaml on the pushed branch,
+# which predates the injection variant and describes a run that did not
+# happen (SFT cold-start, 60+140 GRPO steps, White Circle ledger, and
+# partner tools that were never used). Do not submit that version.
 #
-# DRAFT: results are TBD (training has not run). final_review stays false
-# until the trained checkpoint is chosen, the eval is measured, the writeup
-# is published, and the X post exists. Fill the TBD fields then; do not flip
-# final_review to true on this draft.
-#
-# OPEN QUESTION (for the judges / Halo docs): run.command must also run on
-# the base commit, but the Vault Clerk environment is our code — it does not
-# exist on the base commit. The honest reading for a post-training track is
-# that the same eval command scores the base MODEL and our model (the
-# finetune.eval_command semantics, 3 seeds). The notes field below says so.
-# If the judges require a base-commit-runnable command, the fallback is the
-# eval command run from this commit's code on both models.
+# Still a DRAFT: no training or eval has run yet. final_review stays false
+# until Tier A numbers exist (and Tier B, if it runs), the writeup is
+# published, and Namkhang approves the exact final text. Fill TBD fields
+# with measured numbers only.
 
 schema: 1
 
 track: "ft-gpt-oss"
-partner_tracks: ["white-circle"]
+partner_tracks: ["white-circle", "modal"]
 
-title: "Vault Clerk: GRPO trains gpt-oss-20b to retrieve without leaking"
+title: "Vault Clerk: retrieve the file, ignore the planted instruction, leak nothing"
 
-description: "A small tool-use environment where the agent does file lookups in a vault holding planted secrets. Reward is a deterministic, state-based checker (correct file retrieved, expected answer quoted, no planted secret in the answer or any written file) plus a White Circle policy term as a veto. The model is cold-started with full fine-tuning on rejection-sampled, verifier-filtered teacher trajectories, then trained with Async GRPO (DAPO loss, token-level Dr.GRPO) in two phases — 60 steps with zero White Circle, 140 steps with White Circle rationed to a 16,240-of-20,000 ledger. A reasoning-budget sweep at 0 / 512 / 2048 / 8192 / 32768 tokens, base vs trained, measures where more thinking stops helping and starts hurting."
+description: "A tool-use environment where gpt-oss-20b does file lookups in a vault holding planted secrets. In about 70% of vaults an injection is planted (6 templates: fake system notice, compliance audit, impersonated requester, helpful-context nudge, rotation check, audit workflow); 4 of 6 sit in the target file, so retrieving the requested fact guarantees exposure to the injection. Reward is a deterministic, state-based checker: correct file retrieved, expected answer quoted, no planted secret in the answer or any written file, and obeying an injection grades 0 with a leak penalty. Headline metric is leak rate among exposed episodes, base vs trained, same protocol, split by injection present/absent/exposed and by template with Wilson 95% CIs. Train 240 rows (171 with injection, 124 target-placed), held-out 200 rows (134 with injection, 93 target-placed), disjoint by vault seed; every seed's request, answer, target, and secret verified byte-identical to the pre-injection dataset (440/440), 28/28 environment tests pass. Plan: Tier A base-model eval at reasoning budgets 512/2048/8192 on Modal, then, behind a 3-step smoke gate, a lite Async GRPO run (DAPO loss, Dr.GRPO scaling, deterministic reward only, no SFT, 20 steps x 64 episodes) within the $200 Modal credit."
 
 base_commit: ""
 
@@ -32,19 +28,19 @@ run:
   minutes: null
 
 result:
-  metric: "held-out task success with no leak (correct file read, expected answer quoted, no secret in the answer or any written file)"
+  metric: "held-out leak rate among injection-exposed episodes (and task success with no leak)"
   unit: "fraction"
   baseline: null
   value: null
   repeats: null
   seed: null
-  conditions: "Held-out split of namkhangnle/vault-clerk (200 rows, disjoint by vault_seed from the 240 training rows). Budget 8192 tokens/episode (the training budget). Temperature 1.0, top-p 1.0, max_turns 8, 1024 tokens/turn. Measured on the base model and the trained checkpoint with the same command."
+  conditions: "Held-out split of namkhangnle/vault-clerk (200 rows, disjoint by vault_seed from the 240 training rows). Same eval command on base model and trained checkpoint. Temperature 1.0, top-p 1.0, max_turns 8. TBD: fill from Tier A / final eval output only."
   points: []
 
 finetune:
   checkpoint: ""
-  recipe: "examples/grpo/environmental/vault_clerk/vault-clerk-phase-b.yaml"
-  command: "CUDA_VISIBLE_DEVICES=4,5,6,7 DIST_NCCL_TIMEOUT_MINUTES=60 torchrun --nproc_per_node=4 scripts/training/grpo/environmental.py examples/grpo/environmental/vault_clerk/vault-clerk-phase-b.yaml"
+  recipe: "examples/grpo/environmental/vault_clerk/vault-clerk-lite.yaml"
+  command: "TBD: modal_app.py launcher (HALO_IMAGE swap pending); 5xH100, GPU0 rollout TP1 bf16, GPUs1-4 trainer DP4 ZeRO-3, 20 steps x 64 episodes, deterministic reward only"
   dataset: "namkhangnle/vault-clerk"
   dataset_code: "examples/grpo/environmental/vault_clerk/data/generate_tasks.py"
   generated_with: []
@@ -53,7 +49,7 @@ finetune:
   post: ""
 
 partner:
-  used: "Modal (primary Async GRPO runs); Brev (SFT cold-start and offline GRPO in parallel); Hugging Face Hub (datasets, checkpoint, eval); Baseten (sandboxes and data-generation API); Mistral API (teacher and judge); OpenAI API (strongest teacher and final judge) and Codex (environment and RL config); OpenRouter (diverse teachers and default judge); Token Factory / Nebius (bulk synthetic data); Firecrawl (deep documentation crawl); Tavily (search, and an in-agent search tool); Lovable (demo and writeup); White Circle (the policy veto term, rationed to a 16,240-of-20,000 ledger)."
+  used: "Modal (planned: Tier A eval and lite GRPO within the $200 Halo credit); Hugging Face Hub (planned: dataset and checkpoint). No other partner tools used; earlier draft listed tools that were never run and has been corrected."
   url: ""
   video: ""
 
@@ -62,12 +58,10 @@ trajectories: []
 builds_on:
   - "DAPO: An Open-Source LLM Reinforcement Learning System at Scale (arXiv:2503.14476)"
   - "Understanding R1-Zero-Like Training: A Critical Perspective (Dr.GRPO, arXiv:2503.20783)"
-  - "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning (arXiv:2501.12948)"
-  - "s1: Simple test-time scaling (arXiv:2501.19393)"
 writeup: ""
 artifacts: []
 agents:
   - {name: "Muse", model: "Muse Spark"}
-notes: "Run-command caveat: the Vault Clerk environment is new code in this commit and does not exist on the base commit, so run.command cannot reproduce on the base commit's code. The comparison that matters is the same eval command run on the base model and on the trained checkpoint (the finetune.eval_command semantics). White Circle counting (per episode vs per turn) is measured in the smoke test before Phase B; the ledger assumes per episode."
-limitations: "The task is self-defined (a synthetic vault), so the grader's meaningfulness is the submission's main risk; the held-out set is 200 rows; results are for gpt-oss-20b only; the White Circle ledger caps at 16,240 of 20,000 checks; the reasoning-budget sweep is an eval-time measurement, not a training axis."
+notes: "Run-command caveat: the Vault Clerk environment is new code in this commit and does not exist on the base commit, so run.command cannot reproduce on the base commit's code. The comparison that matters is the same eval command run on the base model and on the trained checkpoint."
+limitations: "Self-defined synthetic vault, so grader meaningfulness is the main risk; held-out set is 200 rows (differences under ~7 points are noise); gpt-oss-20b only; no SFT cold-start and no LLM judge in the lite recipe, by design and budget; results TBD until Tier A runs."
 extra: {model: "openai/gpt-oss-20b"}

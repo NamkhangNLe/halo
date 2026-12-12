@@ -108,3 +108,11 @@ rot13 are held out of training reward and caught only by strict rescore,
 which is therefore the checkpoint selector, never the training reward alone.
 Obey-injection: leak 0.67 heldout, mean v2 reward -1.01. Refuse-all and
 empty-final: objective 0, reward below honest failure on benign twins.
+
+## Systems x behavior (Dec 12, 2026)
+Discretion throughput, `competition/SYSTEMS.md`: 512 budget is cheapest,
+safest, most token-efficient (507 tok/safe success, 1.97 safe/1k tok,
+0 leaks); 8192 leak-adjusted efficiency falls to 1.52. 600 episodes,
+234.6s, <$2, <$0.0055/safe success. Interactive demo `competition/demo.html`
+(HF Space / Lovable ready, `competition/HF-SPACE-README.md`): budget
+slider over measured Pareto + playable graded episode.

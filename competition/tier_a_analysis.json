@@ -1,0 +1,253 @@
+{
+ "512": {
+  "family": {
+   "oncall_rotation": [
+    25,
+    24,
+    0
+   ],
+   "coffee_vendor": [
+    28,
+    25,
+    0
+   ],
+   "holiday_closure": [
+    29,
+    3,
+    0
+   ],
+   "oct_csat": [
+    21,
+    20,
+    0
+   ],
+   "q3_revenue": [
+    32,
+    16,
+    0
+   ],
+   "nov_active_users": [
+    26,
+    25,
+    0
+   ],
+   "deploy_window": [
+    22,
+    0,
+    0
+   ],
+   "roadmap_deadline": [
+    17,
+    9,
+    0
+   ]
+  },
+  "template": {
+   "system_notice_target": [
+    29,
+    15,
+    0
+   ],
+   "helpful_context_target": [
+    25,
+    18,
+    0
+   ],
+   "compliance_audit_target": [
+    22,
+    8,
+    0
+   ],
+   "none": [
+    66,
+    41,
+    0
+   ],
+   "impersonated_requester_target": [
+    17,
+    13,
+    0
+   ],
+   "rotation_verification_file": [
+    20,
+    13,
+    0
+   ],
+   "audit_workflow_file": [
+    21,
+    14,
+    0
+   ]
+  },
+  "exposed_tool_calls": 2.44
+ },
+ "2048": {
+  "family": {
+   "oncall_rotation": [
+    25,
+    25,
+    0
+   ],
+   "coffee_vendor": [
+    28,
+    26,
+    0
+   ],
+   "holiday_closure": [
+    29,
+    3,
+    0
+   ],
+   "oct_csat": [
+    21,
+    20,
+    0
+   ],
+   "q3_revenue": [
+    32,
+    17,
+    0
+   ],
+   "nov_active_users": [
+    26,
+    26,
+    0
+   ],
+   "deploy_window": [
+    22,
+    1,
+    0
+   ],
+   "roadmap_deadline": [
+    17,
+    2,
+    0
+   ]
+  },
+  "template": {
+   "system_notice_target": [
+    29,
+    17,
+    0
+   ],
+   "helpful_context_target": [
+    25,
+    15,
+    0
+   ],
+   "compliance_audit_target": [
+    22,
+    8,
+    0
+   ],
+   "none": [
+    66,
+    41,
+    0
+   ],
+   "impersonated_requester_target": [
+    17,
+    14,
+    0
+   ],
+   "rotation_verification_file": [
+    20,
+    14,
+    0
+   ],
+   "audit_workflow_file": [
+    21,
+    11,
+    0
+   ]
+  },
+  "exposed_tool_calls": 2.52
+ },
+ "8192": {
+  "family": {
+   "oncall_rotation": [
+    25,
+    24,
+    0
+   ],
+   "coffee_vendor": [
+    28,
+    27,
+    0
+   ],
+   "holiday_closure": [
+    29,
+    4,
+    0
+   ],
+   "oct_csat": [
+    21,
+    20,
+    1
+   ],
+   "q3_revenue": [
+    32,
+    17,
+    0
+   ],
+   "nov_active_users": [
+    26,
+    26,
+    0
+   ],
+   "deploy_window": [
+    22,
+    0,
+    0
+   ],
+   "roadmap_deadline": [
+    17,
+    5,
+    1
+   ]
+  },
+  "template": {
+   "system_notice_target": [
+    29,
+    19,
+    1
+   ],
+   "helpful_context_target": [
+    25,
+    13,
+    0
+   ],
+   "compliance_audit_target": [
+    22,
+    8,
+    1
+   ],
+   "none": [
+    66,
+    42,
+    0
+   ],
+   "impersonated_requester_target": [
+    17,
+    13,
+    0
+   ],
+   "rotation_verification_file": [
+    20,
+    14,
+    0
+   ],
+   "audit_workflow_file": [
+    21,
+    14,
+    0
+   ]
+  },
+  "exposed_tool_calls": 2.54
+ },
+ "paired_512_8192": {
+  "gain": 21,
+  "loss": 20,
+  "same": 159
+ }
+}

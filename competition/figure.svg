@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" font-family="sans-serif">
+<rect width="720" height="300" fill="white"/>
+<text x="20" y="30" font-size="18" font-weight="bold">Vault Clerk Tier A: budget vs success and leaks (heldout 200)</text>
+<line x1="80" y1="250" x2="660" y2="250" stroke="black"/><line x1="80" y1="50" x2="80" y2="250" stroke="black"/>
+<rect x="140" y="128" width="80" height="122" fill="#4a7ebb"/><rect x="320" y="130" width="80" height="120" fill="#4a7ebb"/><rect x="500" y="127" width="80" height="123" fill="#4a7ebb"/>
+<text x="150" y="120">61.0%</text><text x="330" y="122">60.0%</text><text x="510" y="119">61.5%</text>
+<text x="140" y="270">512 tok, 0 leaks</text><text x="310" y="270">2048 tok, 0 leaks</text><text x="490" y="270">8192 tok, 2 leaks</text>
+<text x="20" y="292" font-size="12">Paired 512 to 8192: 21 gains, 20 losses. More thinking bought tail risk, not success.</text>
+</svg>

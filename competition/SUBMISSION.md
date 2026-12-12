@@ -116,3 +116,12 @@ safest, most token-efficient (507 tok/safe success, 1.97 safe/1k tok,
 234.6s, <$2, <$0.0055/safe success. Interactive demo `competition/demo.html`
 (HF Space / Lovable ready, `competition/HF-SPACE-README.md`): budget
 slider over measured Pareto + playable graded episode.
+
+## Ground-up reframe (Dec 12, 2026)
+Discretion is a throughput problem: safe episodes per token/dollar/
+GPU-minute, tail priced. Multi-track stack (ft env+twins, White Circle
+authority-routed policy checks with $500 promo redeemed and Vault Clerk
+project live, Modal <$2 rerunnable sweep, HF dataset/Space) and the
+competitor map are in `competition/RETHINK-GROUND-UP.md`. HF dataset
+upload attempt Dec 12 failed before upload (approval timeout/network);
+repo exists private/empty until the retry lands. No checkpoint claimed.
